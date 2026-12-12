@@ -46,6 +46,8 @@ $('start').onclick = async () => {
 };
 
 function begin(v, mode, role) {
+  $('debateEmpty').hidden = true;
+  $('activeRoom').hidden = false;
   S = { ...v, mode, role, saved: false, announced: -1 }; S.events = v.events.slice(); S.cfgFull = { moderator: $('moderator').checked };
   const mine = mode === 'join' || mode === 'host' ? ($('selfspeak').checked ? 'human' : 'ai') : null;
   S.ctl = mode === 'ai' ? { FOR: 'ai', AGAINST: 'ai', MOD: 'local' }
@@ -138,6 +140,6 @@ function finish() {
   $('sTurn').textContent = 'Debate finished'; $('sRound').textContent = 'Done'; $('sTime').textContent = '–'; $('humanBox').hidden = true;
   if (!S.saved) { S.saved = true; const h = store.get('dr_hist', []); h.unshift({ date: new Date().toLocaleString(), topic: S.cfg.topic, text: transcriptText() }); store.set('dr_hist', h.slice(0, 30)); }
 }
-function renderHist() { const h = store.get('dr_hist', []); $('hist').innerHTML = ''; if (!h.length) $('hist').textContent = 'No debates yet.'; h.forEach(x => { const li = document.createElement('li'), d = document.createElement('details'), s = document.createElement('summary'), p = document.createElement('pre'); s.textContent = `${x.date} — ${x.topic}`; p.className = 'out'; p.textContent = x.text; d.append(s, p); li.append(d); $('hist').append(li); }); }
+function renderHist() { const h = store.get('dr_hist', []); $('hist').innerHTML = ''; $('clearHist').hidden = !h.length; if (!h.length) $('hist').textContent = 'Your completed debates and transcripts will appear here.'; h.forEach(x => { const li = document.createElement('li'), d = document.createElement('details'), s = document.createElement('summary'), p = document.createElement('pre'); s.textContent = `${x.date} — ${x.topic}`; p.className = 'out'; p.textContent = x.text; d.append(s, p); li.append(d); $('hist').append(li); }); }
 $('clearHist').onclick = () => { store.set('dr_hist', []); renderHist(); };
 document.addEventListener('keydown', (e) => { if (e.target.matches('input,textarea,select')) { if (e.key === 'Enter' && e.ctrlKey && e.target.id === 'said') $('submit').click(); return; } if (!S || $('tab-debate').hidden || e.target.closest('button,summary,a')) return; if (e.key === ' ') { e.preventDefault(); $('pause').click(); } if (e.key === 'm') $('mute').click(); if (e.key === 's') $('skip').click(); });

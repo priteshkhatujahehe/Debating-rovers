@@ -11,6 +11,7 @@ practiceTopics.push(
 function updateMotion() {
   const motion = $('topic').value.trim();
   $('motionText').textContent = motion || 'What will you argue?';
+  $('prepMotion').textContent = motion || 'Choose a motion in Setup';
   $('drillMotion').textContent = motion || 'Open practice';
   $('motionSide').textContent = $('mode').value === 'ai' ? 'Both sides' :
     ($('role').value === 'FOR' ? 'For the motion' : 'Against the motion');
@@ -28,6 +29,8 @@ updateMotion();
 
 const presets = document.querySelectorAll('[data-preset]');
 function markPreset() {
+  $('previewTime').textContent = ($('seconds').value || '0') + ' sec / turn';
+  $('previewRounds').textContent = $('rounds').value || '0';
   const current = [$('seconds').value, $('rounds').value].join(',');
   presets.forEach(button => button.setAttribute('aria-pressed', button.dataset.preset === current));
 }
@@ -94,3 +97,7 @@ $('drillNotes').oninput = () => {
     $('noteStatus').textContent = 'Browser storage unavailable. Copy your notes before leaving.';
   }
 };
+
+document.querySelectorAll('[data-open]').forEach(button => {
+  button.onclick = () => showTab(button.dataset.open);
+});
