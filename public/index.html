@@ -2,23 +2,23 @@
 <title>Debate Rover</title><link rel="stylesheet" href="style.css"></head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header><svg id="rover" viewBox="0 0 120 100" aria-hidden="true"><line x1="60" y1="8" x2="60" y2="24" stroke="#f5b942" stroke-width="3"/><circle cx="60" cy="8" r="5" fill="#f5b942" class="ant"/><rect x="20" y="24" width="80" height="50" rx="14" fill="#22305c" stroke="#f5b942" stroke-width="3"/><circle cx="43" cy="46" r="8" fill="#fff"/><circle cx="77" cy="46" r="8" fill="#fff"/><circle cx="43" cy="46" r="4" fill="#0b1226" class="eye"/><circle cx="77" cy="46" r="4" fill="#0b1226" class="eye"/><rect x="46" y="60" width="28" height="6" rx="3" fill="#f5b942" class="mouth"/><circle cx="34" cy="84" r="10" fill="#0b1226" stroke="#7aa2ff" stroke-width="3"/><circle cx="86" cy="84" r="10" fill="#0b1226" stroke="#7aa2ff" stroke-width="3"/></svg>
-<div><h1>Debate Rover</h1><p>Practice debating out loud with an AI buddy.</p></div>
-<nav><button data-tab="setup" aria-current="page">Setup</button><button data-tab="prep">Prep</button><button data-tab="debate">Debate</button><button data-tab="history">History</button><button data-tab="settings">Settings</button></nav></header>
+<div><h1>Debate Rover</h1><p>Speaking practice studio</p></div>
+<nav aria-label="Workspace"><button data-tab="setup" aria-current="page">Setup</button><button data-tab="prep">Prep</button><button data-tab="rehearse">Rehearse</button><button data-tab="debate">Debate</button><button data-tab="history">History</button><button data-tab="settings">Settings</button></nav></header>
 <div id="toast" role="alert" aria-live="assertive"></div>
 <main id="main">
-<section id="tab-setup"><h2>Set up a debate</h2>
+<section id="tab-setup"><h2>Set up a debate</h2><div class="setup-layout"><aside class="motion"><div class="motion-top"><span>Debate motion</span><span aria-hidden="true">❝</span></div><p id="motionText" aria-live="polite">What will you argue?</p><div class="motion-foot"><span id="motionSide">For the motion</span><button id="shuffle">Shuffle topic ↻</button></div></aside><div class="config">
 <div class="grid">
-<label>Topic<input id="topic" maxlength="300" list="topics" placeholder="e.g. Homework should be optional"></label>
+<label class="topic-field">Your motion<input id="topic" maxlength="300" list="topics" placeholder="e.g. Homework should be optional"></label>
 <datalist id="topics"><option value="Homework should be optional"><option value="Cities should ban private cars downtown"><option value="Social media does more harm than good"><option value="Space exploration is worth the cost"><option value="Schools should start later in the morning"><option value="Zoos should be phased out"></datalist>
 <label>Mode<select id="mode"><option value="human">Me vs AI</option><option value="ai">AI vs AI (this device plays both)</option><option value="host">Two rovers: I host</option><option value="join">Two rovers: I join with a code</option></select></label>
 <label id="roleL">My side<select id="role"><option>FOR</option><option>AGAINST</option></select></label>
 <label id="codeL" hidden>Join code<input id="code" maxlength="5" autocapitalize="characters" placeholder="ABCDE"></label>
-<label>Speaking time (seconds)<input id="seconds" type="number" min="15" max="300" value="60"></label>
+<div class="preset-row"><span>Round presets</span><div class="controls"><button type="button" data-preset="30,0">Quick</button><button type="button" data-preset="60,1">Standard</button><button type="button" data-preset="120,2">Extended</button></div></div><label>Speaking time (seconds)<input id="seconds" type="number" min="15" max="300" value="60"></label>
 <label>Rounds of rebuttals<input id="rounds" type="number" min="0" max="5" value="1"></label>
 <label>Difficulty<select id="difficulty"><option>easy</option><option selected>medium</option><option>hard</option></select></label>
 <label>Tone<select id="tone"><option>friendly</option><option>formal</option><option>playful</option><option>fiery but respectful</option></select></label></div>
-<fieldset><legend>Format</legend><label class="chk"><input type="checkbox" id="opening" checked> Opening statements</label><label class="chk"><input type="checkbox" id="audience"> Audience question</label><label class="chk"><input type="checkbox" id="closing" checked> Closing statements</label><label class="chk"><input type="checkbox" id="moderator" checked> Spoken moderator announcements</label><label class="chk"><input type="checkbox" id="selfspeak"> Two rovers: I speak myself instead of the AI</label></fieldset>
-<button class="primary" id="start">Start debate</button></section>
+<details class="format"><summary>Debate format</summary><fieldset><legend>Include in this debate</legend><label class="chk"><input type="checkbox" id="opening" checked> Opening statements</label><label class="chk"><input type="checkbox" id="audience"> Audience question</label><label class="chk"><input type="checkbox" id="closing" checked> Closing statements</label><label class="chk"><input type="checkbox" id="moderator" checked> Spoken moderator announcements</label><label class="chk"><input type="checkbox" id="selfspeak"> Two rovers: I speak myself instead of the AI</label></fieldset></details>
+<button class="primary" id="start">Start debate →</button></div></div></section>
 
 <section id="tab-prep" hidden><h2>Preparation mode</h2><p>An AI overview with arguments for both sides. <b>Claims are not verified</b>; check them yourself.</p><button class="primary" id="prepBtn">Prepare my topic</button><pre id="prepOut" class="out" tabindex="0"></pre></section>
 
@@ -32,6 +32,7 @@
 <div class="controls"><button id="export">Export transcript</button><button id="fb">Get feedback</button></div><pre id="fbOut" class="out" tabindex="0"></pre>
 <details><summary>Scoring rubric</summary><table><tr><th>Skill</th><th>1</th><th>3</th><th>5</th></tr><tr><td>Clarity</td><td>Hard to follow</td><td>Mostly clear</td><td>Crisp, well organised</td></tr><tr><td>Relevance</td><td>Off topic</td><td>Some drift</td><td>Always on point</td></tr><tr><td>Evidence</td><td>Assertions only</td><td>Some reasons/examples</td><td>Strong, checkable support</td></tr><tr><td>Responsiveness</td><td>Ignores opponent</td><td>Partly answers</td><td>Directly rebuts best points</td></tr></table><p class="note">AI feedback is one opinion, not an objective judgement.</p></details></section>
 
+<section id="tab-rehearse" hidden><h2>Solo rehearsal</h2><div class="rehearsal"><div class="clock-card"><label for="drillDuration">Speaking time</label><select id="drillDuration"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option></select><output id="drillClock" role="timer" aria-live="off">1:00</output><div class="controls"><button class="primary" id="drillRun">Start timer</button><button id="drillReset">Reset</button></div><p id="drillStatus" role="status">Ready to practice</p></div><div><h3 id="drillMotion">Open practice</h3><label for="drillNotes">Speaker notes</label><textarea id="drillNotes" rows="7" placeholder="My claim…&#10;My strongest example…&#10;A possible objection…"></textarea><small id="noteStatus" role="status">Notes stay in this browser.</small></div></div></section>
 <section id="tab-history" hidden><h2>Debate history</h2><ul id="hist" class="log"></ul><button id="clearHist">Clear history</button></section>
 
 <section id="tab-settings" hidden><h2>Settings</h2>
@@ -39,4 +40,4 @@
 <div class="grid"><label>Backend URL (leave blank if same server)<input id="backend" placeholder="https://your-backend.example.com"></label><label>Voice<select id="voice"></select></label><label>Speech speed<input id="rate" type="range" min="0.7" max="1.4" step="0.1" value="1"></label></div>
 <button class="primary" id="saveSet">Save &amp; check</button>
 <details><summary>Optional: enter the OpenAI key here (not recommended)</summary><p class="note">Only works if the server owner enabled it. The key goes to your backend over HTTPS and stays in server memory; it is never stored in this page. Environment variables are safer.</p><label>Admin token<input id="admin" type="password" autocomplete="off"></label><label>OpenAI API key<input id="key" type="password" autocomplete="off"></label><button id="sendKey">Send key to server</button></details></section>
-</main><script src="app.js"></script></body></html>
+</main><script src="app.js"></script><script src="studio.js"></script></body></html>

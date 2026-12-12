@@ -5,7 +5,7 @@ let S = null, busy = false, paused = false, muted = false, left = 0, endNow = nu
 const synth = window.speechSynthesis;
 
 function toast(msg) { const d = document.createElement('div'); d.textContent = msg; $('toast').append(d); setTimeout(() => d.remove(), 9000); }
-function showTab(t) { document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + t); document.querySelectorAll('nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === t)); if (t === 'history') renderHist(); if (t === 'settings') checkStatus(); }
+function showTab(t) { document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + t); document.querySelectorAll('nav button').forEach(b => b.dataset.tab === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); if (t === 'history') renderHist(); if (t === 'settings') checkStatus(); }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 async function api(path, method = 'GET', body) {
@@ -140,4 +140,4 @@ function finish() {
 }
 function renderHist() { const h = store.get('dr_hist', []); $('hist').innerHTML = ''; if (!h.length) $('hist').textContent = 'No debates yet.'; h.forEach(x => { const li = document.createElement('li'), d = document.createElement('details'), s = document.createElement('summary'), p = document.createElement('pre'); s.textContent = `${x.date} — ${x.topic}`; p.className = 'out'; p.textContent = x.text; d.append(s, p); li.append(d); $('hist').append(li); }); }
 $('clearHist').onclick = () => { store.set('dr_hist', []); renderHist(); };
-document.addEventListener('keydown', (e) => { if (e.target.matches('input,textarea,select')) { if (e.key === 'Enter' && e.ctrlKey && e.target.id === 'said') $('submit').click(); return; } if (!S) return; if (e.key === ' ') { e.preventDefault(); $('pause').click(); } if (e.key === 'm') $('mute').click(); if (e.key === 's') $('skip').click(); });
+document.addEventListener('keydown', (e) => { if (e.target.matches('input,textarea,select')) { if (e.key === 'Enter' && e.ctrlKey && e.target.id === 'said') $('submit').click(); return; } if (!S || $('tab-debate').hidden || e.target.closest('button,summary,a')) return; if (e.key === ' ') { e.preventDefault(); $('pause').click(); } if (e.key === 'm') $('mute').click(); if (e.key === 's') $('skip').click(); });
