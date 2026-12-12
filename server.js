@@ -113,9 +113,11 @@ const server = http.createServer(async (req, res) => {
   } catch (e) {
     const st = e.status || 500; send(res, st, { error: e.code || 'server_error', message: e.status ? e.message : 'Unexpected server error.' }); // never echo secrets
   }
-});
-
-module.exports = { server, store };
+});// Vercel invokes this file as a serverless function, so its default CommonJS
+// export must be a request handler. Keep the named exports for local use/tests.
+module.exports = (req, res) => server.emit('request', req, res);
+module.exports.server = server;
+module.exports.store = store;
 if (require.main === module) {
   const port = +env().PORT || 3000;
   server.listen(port, '0.0.0.0', () => {
