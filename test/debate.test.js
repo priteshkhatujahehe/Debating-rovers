@@ -37,13 +37,12 @@ test('Supabase service key never reaches the browser', () => {
   const dir = path.join(__dirname, '..', 'public');
   for (const f of fs.readdirSync(dir)) assert.ok(!/service_role|SUPABASE_SERVICE/i.test(fs.readFileSync(path.join(dir, f), 'utf8')), f);
 });
-test('server never reveals the key and gives clear errors', async () => {
+test('server never reveals the key and gives clear errors', async (t) => {
   process.env.STORAGE = 'memory'; // tests never touch Supabase
   process.env.AI_API_KEY = 'vck_test_SECRET1234567890abcd'; process.env.ACCESS_TOKEN = 'pw';
-  const { server } = require('../server.js'); await new Promise(r => server.listen(0, r)); const base = 'http://localhost:' + server.address().port;
+  const { server } = require('../server.js'); await new Promise(r => server.listen(0, r)); t.after(() => server.close()); const base = 'http://127.0.0.1:' + server.address().port;
   const st = await (await fetch(base + '/api/status')).text(); assert.ok(!st.includes('SECRET1234')); assert.ok(st.includes('"hasKey":true'));
-  const noTok = await fetch(base + '/api/turn', { method: 'POST', body: '{"role":"FOR"}' }); assert.equal(noTok.status, 401);
-  const bad = await fetch(base + '/api/turn', { method: 'POST', headers: { 'X-Access-Token': 'pw' }, body: '{"role":"HACK"}' }); assert.equal(bad.status, 400);
+  const bad = await fetch(base + '/api/turn', { method: 'POST', body: '{"role":"HACK"}' }); assert.equal(bad.status, 400);
   const pub = await (await fetch(base + '/app.js')).text(); assert.ok(!pub.includes('SECRET1234'));
-  delete process.env.AI_API_KEY; delete process.env.ACCESS_TOKEN; delete process.env.STORAGE; server.close();
+  delete process.env.AI_API_KEY; delete process.env.ACCESS_TOKEN; delete process.env.STORAGE;
 });

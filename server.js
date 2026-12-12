@@ -53,7 +53,7 @@ const JOIN_ERR = { not_found: [404, 'Session not found. Check the join code.'], 
 const TURN_ERR = { not_found: [404, 'Session not found.'], not_your_turn: [409, 'It is not your turn yet.'], finished: [409, 'The debate has already finished.'] };
 
 const routes = {
-  'GET /api/status': () => ({ hasKey: !!apiKey(), model: model(), endpoint: new URL(baseUrl()).host, storage: store.kind, accessTokenRequired: !!env().ACCESS_TOKEN, runtimeKeyAllowed: env().ALLOW_RUNTIME_KEY === 'true' }),
+  'GET /api/status': () => ({ hasKey: !!apiKey(), model: model(), endpoint: new URL(baseUrl()).host, storage: store.kind, runtimeKeyAllowed: env().ALLOW_RUNTIME_KEY === 'true' }),
   'POST /api/turn': async (b) => { if (!['FOR', 'AGAINST', 'MOD'].includes(b.role)) throw new HttpError(400, 'bad_input', 'Bad role.'); return { text: await chat(turnPrompt(b), 600) }; },
   'POST /api/prep': async (b) => ({ text: await chat([{ role: 'system', content: 'You are a debate coach. ' + RULES }, { role: 'user', content: `Topic: "${clip(b.topic, 300)}". Give: a 3-sentence overview, 3 arguments FOR, 3 arguments AGAINST, and 3 questions to consider. Label sections plainly. Mark anything factual that should be checked.` }], 900) }),
   'POST /api/feedback': async (b) => ({ text: await chat([{ role: 'system', content: 'You are a constructive debate coach, not an objective judge. ' + RULES }, { role: 'user', content: `Topic: "${clip(b.topic, 300)}". The human debated ${clip(b.humanRole, 10)}. Transcript:\n${clip(b.transcript, 12000)}\n\nScore the human 1-5 on clarity, relevance, evidence, responsiveness with one sentence each, then 2 strengths and 2 things to improve. End by saying this is one AI's opinion and may be wrong.` }], 700) }),
@@ -73,7 +73,7 @@ const routes = {
 };
 
 function send(res, status, obj, extra = {}) { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(), ...extra }); res.end(JSON.stringify(obj)); }
-function cors() { const o = env().ALLOWED_ORIGIN; return o ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Content-Type,X-Access-Token,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' } : {}; }
+function cors() { const o = env().ALLOWED_ORIGIN; return o ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Content-Type,X-Admin-Token', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' } : {}; }
 const body = (req) => new Promise((ok, no) => { let d = ''; req.on('data', c => { d += c; if (d.length > 60000) { no(new HttpError(413, 'too_big', 'Request too large.')); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch { no(new HttpError(400, 'bad_json', 'Bad JSON.')); } }); });
 
 const server = http.createServer(async (req, res) => {
@@ -81,7 +81,6 @@ const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') { res.writeHead(204, cors()); return res.end(); }
     if (p.startsWith('/api/')) {
-      if (env().ACCESS_TOKEN && p !== '/api/status' && req.headers['x-access-token'] !== env().ACCESS_TOKEN) throw new HttpError(401, 'unauthorized', 'Wrong or missing access token (Settings).');
       if (p === '/api/turn' || p === '/api/prep' || p === '/api/feedback') { // per-device limit protects your AI credit
         const ip = req.socket.remoteAddress, now = Date.now(), a = (hits.get(ip) || []).filter(t => now - t < 60000);
         if (a.length >= 40) throw new HttpError(429, 'rate_limited', 'Too many requests from this device. Wait a minute.'); a.push(now); hits.set(ip, a); }

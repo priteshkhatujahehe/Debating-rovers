@@ -14,7 +14,7 @@ Vercel dashboard → **AI Gateway → API Keys** → create a key and copy it in
 ```powershell
 cd path\to\debate-rover
 Copy-Item .env.example .env
-code .env          # fill in the values; ACCESS_TOKEN = any long password
+code .env          # fill in the values
 npm run check      # each line should say OK
 npm test
 npm start
@@ -31,10 +31,10 @@ npm start
 ```
 Open Chromium on the Pi at http://localhost:3000.
 
-Both rovers need a `.env` with the same `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `ACCESS_TOKEN`. The AI key can be the same on both.
+Both rovers need a `.env` with the same `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The AI key can be the same on both.
 
 ## 4. Run a two-rover debate
-1. On **both** rovers, open http://localhost:3000, go to **Settings**, enter the same Access token, and click **Save & check**. It should show Sessions: Supabase.
+1. On **both** rovers, open http://localhost:3000, go to **Settings**, and click **Save & check**. It should show Sessions: Supabase.
 2. **Rover A (host):** Mode **Two rovers: I host**, side **FOR**, enter the topic, click **Start debate**. Note the 5-letter code.
 3. **Rover B (joiner):** Mode **Two rovers: I join with a code**, side **AGAINST**, type the code, click **Start debate**.
 4. If a human speaks on a rover, tick **"I speak myself instead of the AI"** on that rover only.
@@ -50,7 +50,6 @@ Sessions live in Supabase, so the rovers can be on any network, including a phon
 | AI gateway 401 | Wrong `AI_API_KEY`, or the key was deleted in Vercel |
 | AI gateway 400/404 | Use `OPENAI_MODEL=openai/gpt-4o-mini` with the gateway URL |
 | "Session not found" | Wrong code, or the session is older than 6 hours |
-| "Wrong or missing access token" | Enter the same `ACCESS_TOKEN` in Settings on that rover |
 | Startup says MEMORY | `SUPABASE_URL` or the service key is missing from `.env` |
 
 If a key was ever pasted into a chat, screenshot, or commit, rotate it: create a new key in Supabase or Vercel and update `.env`.

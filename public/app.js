@@ -9,19 +9,19 @@ function showTab(t) { document.querySelectorAll('main > section').forEach(s => s
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 async function api(path, method = 'GET', body) {
-  const base = (store.get('backend', '') || '').replace(/\/$/, ''), tok = store.get('access', '');
-  let r; try { r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(tok ? { 'X-Access-Token': tok } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+  const base = (store.get('backend', '') || '').replace(/\/$/, '');
+  let r; try { r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); }
   catch { throw new Error('Cannot reach the Debate Rover server. Is it running, and is the Backend URL in Settings correct?'); }
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.message || 'Server error ' + r.status); e.code = j.error; throw e; } return j;
 }
 
 // ---------- Settings ----------
 async function checkStatus() {
-  try { const s = await api('/api/status'); $('stat').textContent = (s.hasKey ? '✅ OpenAI key found on the server.' : '❌ No OpenAI key on the server. Add OPENAI_API_KEY to .env and restart.') + `\nModel: ${s.model}\nAccess token required: ${s.accessTokenRequired ? 'yes' : 'no'}`; }
+  try { const s = await api('/api/status'); $('stat').textContent = (s.hasKey ? '✅ OpenAI key found on the server.' : '❌ No OpenAI key on the server. Add OPENAI_API_KEY to .env and restart.') + `\nModel: ${s.model}`; }
   catch (e) { $('stat').textContent = '❌ ' + e.message; }
 }
-$('backend').value = store.get('backend', ''); $('access').value = store.get('access', ''); $('rate').value = store.get('rate', 1);
-$('saveSet').onclick = () => { store.set('backend', $('backend').value.trim()); store.set('access', $('access').value); store.set('rate', $('rate').value); store.set('voice', $('voice').value); checkStatus(); };
+$('backend').value = store.get('backend', ''); $('rate').value = store.get('rate', 1);
+$('saveSet').onclick = () => { store.set('backend', $('backend').value.trim()); store.set('rate', $('rate').value); store.set('voice', $('voice').value); checkStatus(); };
 $('sendKey').onclick = async () => { try { const base = store.get('backend', '').replace(/\/$/, ''); const r = await fetch(base + '/api/admin/key', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Token': $('admin').value }, body: JSON.stringify({ key: $('key').value }) }); const j = await r.json(); if (!r.ok) throw new Error(j.message); $('key').value = ''; $('admin').value = ''; toast('Key accepted by the server.'); checkStatus(); } catch (e) { toast(e.message); } };
 function loadVoices() { const v = synth ? synth.getVoices() : []; $('voice').innerHTML = ''; v.forEach(x => { const o = document.createElement('option'); o.value = x.name; o.textContent = `${x.name} (${x.lang})`; $('voice').append(o); }); $('voice').value = store.get('voice', ''); }
 if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }

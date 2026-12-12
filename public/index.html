@@ -36,7 +36,7 @@
 
 <section id="tab-settings" hidden><h2>Settings</h2>
 <p id="stat" class="out">Checking server…</p>
-<div class="grid"><label>Backend URL (leave blank if same server)<input id="backend" placeholder="https://your-backend.example.com"></label><label>Access token (if the server has one)<input id="access" type="password" autocomplete="off"></label><label>Voice<select id="voice"></select></label><label>Speech speed<input id="rate" type="range" min="0.7" max="1.4" step="0.1" value="1"></label></div>
+<div class="grid"><label>Backend URL (leave blank if same server)<input id="backend" placeholder="https://your-backend.example.com"></label><label>Voice<select id="voice"></select></label><label>Speech speed<input id="rate" type="range" min="0.7" max="1.4" step="0.1" value="1"></label></div>
 <button class="primary" id="saveSet">Save &amp; check</button>
 <details><summary>Optional: enter the OpenAI key here (not recommended)</summary><p class="note">Only works if the server owner enabled it. The key goes to your backend over HTTPS and stays in server memory; it is never stored in this page. Environment variables are safer.</p><label>Admin token<input id="admin" type="password" autocomplete="off"></label><label>OpenAI API key<input id="key" type="password" autocomplete="off"></label><button id="sendKey">Send key to server</button></details></section>
 </main><script src="app.js"></script></body></html>

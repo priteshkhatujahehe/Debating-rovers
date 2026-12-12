@@ -27,10 +27,10 @@ No separate "Codex API" is needed here. Debate Rover uses OpenAI's normal API wi
 ## 3. Hosting
 GitHub Pages only serves static files. It **cannot run the backend or hide a key**. Two options:
 - **Easiest: host everything on one Node host** (Render, Railway, Fly.io, etc.). The server already serves the frontend. Create a "Web Service" from your GitHub repo, build command blank, start command `npm start`. Open the URL it gives you.
-- **GitHub Pages + separate backend:** deploy the backend as above, then (a) set `ALLOWED_ORIGIN=https://YOURNAME.github.io` on the backend, (b) enable Pages for the `public/` folder (copy it to a `docs/` folder and choose Settings → Pages → `main` /docs), (c) open the Pages site → **Settings** tab → paste the backend URL in *Backend URL*, and the access token.
+- **GitHub Pages + separate backend:** deploy the backend as above, then (a) set `ALLOWED_ORIGIN=https://YOURNAME.github.io` on the backend, (b) enable Pages for the `public/` folder (copy it to a `docs/` folder and choose Settings → Pages → `main` /docs), (c) open the Pages site → **Settings** tab → paste the backend URL in *Backend URL*.
 
 ## 4. Environment variables on the host
-In your host's dashboard, add: `AI_API_KEY`, `AI_BASE_URL`, `OPENAI_MODEL`, and **`ACCESS_TOKEN`** (any long password; otherwise strangers who find your URL can spend your credit). Add `ALLOWED_ORIGIN` for the GitHub Pages setup. Never put keys in URLs, the frontend, or the repo.
+In your host's dashboard, add: `AI_API_KEY`, `AI_BASE_URL` and `OPENAI_MODEL`. Add `ALLOWED_ORIGIN` for the GitHub Pages setup. Never put keys in URLs, the frontend, or the repo.
 **Settings-screen key entry** is off by default. If you turn it on (`ALLOW_RUNTIME_KEY=true` + `ADMIN_TOKEN`), the key is sent to your backend and held in memory only (lost on restart). Use HTTPS only, and prefer env vars.
 
 ## 5. Two rovers
